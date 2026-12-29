@@ -11,6 +11,15 @@ Queue = core["Queue"]
 arrange = runpy.run_path(str(SRC / "layout.py"))["arrange"]
 
 
+def glb(chunks):
+    return struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks
+
+
+# A JSON-only GLB with one space of padding to align the chunk.
+JSON_DATA = b'{"asset":{"version":"2.0"}} '
+JSON_CHUNK = struct.pack("<I4s", len(JSON_DATA), b"JSON") + JSON_DATA
+
+
 class LayoutTests(unittest.TestCase):
     def test_row_clearance_uses_deepest_asset(self):
         items = [("deep", 2, 6), ("short", 4, 2), ("next", 2, 2)]
@@ -82,12 +91,29 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(self.q.eligible("ultra"), [])
         self.assertEqual(self.q.eligible("trellis"), [])
 
+    def test_glb_requires_a_complete_first_json_chunk(self):
+        path = self.q.checkpoint(self.job, "trellis")
+        path.write_bytes(glb(JSON_CHUNK))
+        self.assertTrue(core["is_glb"](path))
+
+        for case, data in [
+            ("partial file header", b"truncated"),
+            ("header only", glb(b"")),
+            ("partial chunk header", glb(JSON_CHUNK[:4])),
+            ("empty JSON", glb(struct.pack("<I4s", 0, b"JSON"))),
+            ("truncated JSON", glb(JSON_CHUNK[:-4])),
+            ("wrong type", glb(struct.pack("<I4s", len(JSON_DATA), b"BIN\0") + JSON_DATA)),
+            ("unaligned JSON", glb(struct.pack("<I4s", len(JSON_DATA) - 1, b"JSON") + JSON_DATA[:-1])),
+        ]:
+            with self.subTest(case=case):
+                path.write_bytes(data)
+                self.assertFalse(core["is_glb"](path))
+
     def test_corrupt_scale_invalidates_downstream_only(self):
         for stage in core["STAGES"]:
             self.job["stages"][stage]["state"] = "done"
-        # Header fixture tests the queue's length check, not mesh validity.
-        self.q.checkpoint(self.job, "trellis").write_bytes(struct.pack("<4sII", b"glTF", 2, 12))
-        self.q.checkpoint(self.job, "scale").write_bytes(b"truncated")
+            self.q.checkpoint(self.job, stage).write_bytes(glb(JSON_CHUNK))
+        self.q.checkpoint(self.job, "scale").write_bytes(glb(b""))
         self.job["dimensions"] = [1, 2, 3]
         self.q.validate_checkpoints()
         saved = Queue(self.q.root).jobs[0]
