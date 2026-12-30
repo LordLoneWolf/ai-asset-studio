@@ -185,6 +185,8 @@ The items below are planned or under evaluation. Existing features and alpha lim
 | Next | **TRELLIS multi-view generation** | Investigating | Verifying local TRELLIS backend capabilities first before committing to multi-view input support |
 | Next | **End-to-end pipeline validation** | Planned | Full button-to-export testing across presets and multi-stage checkpoints |
 | Next | **Hunyuan Paint reliability** | Planned | Diagnose single-view painting failures and harden texture transfer |
+| Later | **UniRig auto-rigging** | Planned | Add automatic skeleton prediction and skinning via [UniRig](https://arxiv.org/abs/2504.12451) (MIT, external install) as an optional downstream stage for compatible meshes |
+| Later | **UniMate animation** | Planned | Animate rigged assets from text prompts via [UniMate](https://github.com/Friedrich-M/UniMate) ([arXiv:2609.05415](https://arxiv.org/abs/2609.05415), MIT, external install), including rig preprocessing and animated GLB/FBX export |
 | Later | **Setup & workflow polish** | Proposed | Guided backend installation, GPU memory optimization, input-vs-output comparisons and turntable videos |
 
 ## Community & contributing
