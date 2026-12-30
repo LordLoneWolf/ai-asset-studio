@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import time
 import uuid
 from pathlib import Path
@@ -70,13 +71,16 @@ def safe_name(name):
 
 
 def is_glb(path):
+    """Check the GLB 2 header and first JSON chunk bounds without reading the mesh."""
     try:
-        path = Path(path)
-        with path.open("rb") as f:
-            header = f.read(12)
-        return (len(header) == 12 and header[:4] == b"glTF" and
-                int.from_bytes(header[4:8], "little") == 2 and
-                int.from_bytes(header[8:12], "little") == path.stat().st_size)
+        with Path(path).open("rb") as f:
+            header = f.read(20)  # 12-byte file header and 8-byte chunk header
+            if len(header) != 20:
+                return False
+            magic, version, size, chunk_size, chunk_type = struct.unpack("<4sIII4s", header)
+            return (magic == b"glTF" and version == 2 and size == os.fstat(f.fileno()).st_size and
+                    chunk_type == b"JSON" and chunk_size % 4 == 0 and
+                    0 < chunk_size <= size - len(header))
     except OSError:
         return False
 
