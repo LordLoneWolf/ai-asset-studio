@@ -1,9 +1,11 @@
 """Run from the repository root with python -m unittest -v test_studio."""
+import contextlib
 import runpy
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SRC = Path(__file__).resolve().parent / "ai_asset_studio"
 core = runpy.run_path(str(SRC / "core.py"))
@@ -136,6 +138,30 @@ class QueueTests(unittest.TestCase):
             with self.subTest(case=case):
                 path.write_bytes(data)
                 self.assertFalse(core["is_glb"](path))
+
+    def test_glb_checkpoint_reads_only_the_header(self):
+        path = self.q.checkpoint(self.job, "trellis")
+        json_data = b'{"asset":{"version":"2.0"},"buffers":[{"byteLength":3}]}'
+        json_data += b" " * (-len(json_data) % 4)
+        json_chunk = struct.pack("<I4s", len(json_data), b"JSON") + json_data
+        bin_data = b"\x01\x02\x03\x00"  # Three bytes plus zero padding.
+        bin_chunk = struct.pack("<I4s", len(bin_data), b"BIN\0") + bin_data
+        path.write_bytes(glb(json_chunk + bin_chunk))
+
+        with path.open("rb") as stream:
+            recording = mock.Mock(wraps=stream)
+            with mock.patch.object(Path, "open", return_value=contextlib.nullcontext(recording)):
+                self.assertTrue(core["is_glb"](path))
+
+        reads = recording.read.call_args_list
+        self.assertTrue(reads)
+        sizes = []
+        for call in reads:
+            size = call.args[0] if call.args else call.kwargs.get("size", -1)
+            self.assertGreaterEqual(size, 0, "unbounded GLB read")
+            sizes.append(size)
+        self.assertLessEqual(sum(sizes), 20)
+        recording.fileno.assert_called()
 
     def test_corrupt_scale_invalidates_downstream_only(self):
         for stage in core["STAGES"]:
