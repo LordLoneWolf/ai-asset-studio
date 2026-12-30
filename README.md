@@ -6,6 +6,16 @@ Queue reference images in Blender, generate textured meshes with a local TRELLIS
 
 [Download the Blender add-on](https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.0-alpha.1/ai_asset_studio-0.4.0.zip) · [First run](#first-run) · [Contribute without a GPU](CONTRIBUTING.md)
 
+## TRELLIS gallery
+
+[![Seventeen TRELLIS models rendered in Blender, including a corner shop, vehicles, boats and plants](examples/Trellis_Gallery_17.png)](examples/)
+
+[Browse all 17 full-size renders](examples/) · 1400 × 1400 PNGs
+
+The models were scaled using estimated dimensions and rendered individually in Blender Cycles. Each tile has its own framing.
+
+## Layout demo
+
 ![Six miniature buildings shown in a compact grid, a wider grid and one row](layout-demo.gif)
 
 **Try the layout controls.** Set the grid to three columns and change the gap from 0.38 m to 1.48 m. Switch to X axis with a 0.25 m gap to compare all six in one row. Use **Refresh / Arrange Assets** after each change.
