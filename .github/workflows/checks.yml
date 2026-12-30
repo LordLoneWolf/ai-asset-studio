@@ -1,0 +1,38 @@
+name: Blender add-on checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline tests
+        run: python -m unittest -v test_studio
+      - name: Build extension
+        run: python package_addon.py
+      - name: Check ZIP integrity and manifest version
+        shell: python
+        run: |
+          from pathlib import Path
+          import tomllib, zipfile
+          manifest = tomllib.loads(Path('ai_asset_studio/blender_manifest.toml').read_text(encoding='utf-8'))
+          with zipfile.ZipFile('ai_asset_studio-' + manifest['version'] + '.zip') as package:
+              assert package.testzip() is None
+              assert '__init__.py' in package.namelist()
+              assert tomllib.loads(package.read('blender_manifest.toml').decode()) == manifest
