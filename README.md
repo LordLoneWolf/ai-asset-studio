@@ -6,6 +6,8 @@ Queue reference images in Blender, generate textured meshes with a local TRELLIS
 
 [Download the Blender add-on](https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.0-alpha.1/ai_asset_studio-0.4.0.zip) · [First run](#first-run) · [Contribute without a GPU](CONTRIBUTING.md)
 
+[How the pipeline works](#how-the-pipeline-works) · [How physical scale is estimated](#2-realscale)
+
 ## TRELLIS gallery
 
 [![Seventeen TRELLIS models rendered in Blender, including a corner shop, vehicles, boats and plants](examples/Trellis_Gallery_17.png)](examples/)
@@ -26,6 +28,51 @@ All 17 models used the **TRELLIS.2 High preset** with a generation resolution of
 | [![Forklift](examples/Forklift.png)](examples/Forklift.png)<br>**Forklift**<br>297,853 triangles | [![Rowboat](examples/Rowboat.png)](examples/Rowboat.png)<br>**Rowboat**<br>293,239 triangles | [![Fishing Boat](examples/Fishing_Boat.png)](examples/Fishing_Boat.png)<br>**Fishing Boat**<br>286,075 triangles |
 | [![Coffee Cart](examples/Coffee_Cart.png)](examples/Coffee_Cart.png)<br>**Coffee Cart**<br>286,294 triangles | [![Air Compressor](examples/Air_Compressor.png)](examples/Air_Compressor.png)<br>**Air Compressor**<br>287,190 triangles | [![Portable Generator](examples/Portable_Generator.png)](examples/Portable_Generator.png)<br>**Portable Generator**<br>293,027 triangles |
 | [![Tropical Plant Cluster](examples/Tropical_Plant_Cluster.png)](examples/Tropical_Plant_Cluster.png)<br>**Tropical Plant Cluster**<br>290,761 triangles | [![Floating Plant Cluster](examples/Floating_Plant_Cluster.png)](examples/Floating_Plant_Cluster.png)<br>**Floating Plant Cluster**<br>291,051 triangles | **17 models**<br>4,953,146 triangles<br>[Mesh details](examples/README.md) |
+
+## How the pipeline works
+
+**TRELLIS only** is the default. It takes one reference image and produces a textured mesh. Turn it off to try the experimental four-stage pipeline. Each successful stage saves a GLB in the asset folder so you can compare the results in Blender.
+
+| Stage | What changes | Checkpoint |
+| --- | --- | --- |
+| 1. TRELLIS.2 | Builds the shape and initial materials | `01_trellis.glb` |
+| 2. RealScale | Estimates one scale factor for the whole mesh | `02_scale.glb` |
+| 3. UltraShape | Rebuilds surface geometry using the image and mesh | `03_ultra.glb` |
+| 4. Hunyuan Paint | Generates materials for the refined surface | `04_paint.glb` |
+
+**About the gallery** — The 17 examples show TRELLIS.2 High outputs scaled separately for presentation. They demonstrate the first stage. They do not validate physical dimensions or the full experimental pipeline.
+
+### 1. TRELLIS.2
+
+The local TRELLIS Studio worker uses Microsoft's TRELLIS.2-4B model to infer a 3D object from the reference. Its [O-Voxel representation](https://arxiv.org/abs/2512.14692) stores shape and surface appearance together in a sparse 3D grid. The worker converts that representation into a triangle mesh and textures for Blender. Surfaces hidden from the camera are inferred, so rotate the model and inspect the back and underside.
+
+The first checkpoint uses a nominal height of one metre. A coffee cart and an apartment can therefore arrive at the same height even when both have plausible proportions.
+
+### 2. RealScale
+
+**How can one photo suggest a physical size?** A tabletop model photographed up close can occupy the same pixels as a building photographed from far away. [MoGe-2](https://arxiv.org/abs/2507.02546) learns to predict scene geometry and metric scale from images. Its point map gives an estimated 3D position in metres for each valid pixel. The RealScale helper then fits the generated mesh to those predictions.
+
+1. **Isolate the object.** Use the image alpha channel or an automatic foreground mask. Keep valid object points with positive depth and trim extreme coordinates.
+2. **Align the visible surface.** The helper tries several starting orientations. At each iteration it pairs visible image points with nearby mesh samples, discards the worst 15% of matches and updates rotation, translation and one uniform scale factor. This is a trimmed form of iterative closest point registration.
+3. **Apply the scale.** Blender multiplies all three axes by the same metres-per-mesh-unit factor, preserving proportions. It records the resulting bounding dimensions for the following stages.
+
+For example, a mesh 1.5 units long with a fitted factor of 2 metres per unit becomes **3 metres long**. This is an illustrative calculation. The alignment score measures how closely the surfaces fit, not the accuracy of the predicted metres. A good fit can still give the wrong size.
+
+**Check scale before use.** Inspect `scale_mask_preview.png` for background leakage. Cropped objects, isolated cutouts and stylized art can lack reliable size cues. If a real dimension is known, use it to calibrate the asset. For a cart estimated at 2.4 m but measured at 2.0 m, multiply all axes by 2.0 / 2.4 ≈ 0.833.
+
+### 3. UltraShape
+
+The add-on uses the [UltraShape 1.0 refinement stage](https://arxiv.org/abs/2512.21185). It samples the surface and sharp edges of the scaled mesh, converts those samples into occupied grid cells and uses the reference image to guide a new surface. The cells tell the model where the object is, while the model predicts finer geometry within that region.
+
+Blender restores the saved bounding dimensions after refinement. Matching those outer dimensions does not guarantee that individual parts stayed the same. Compare the two meshes in solid shading. Check wheel openings, railings and other thin features before painting. Triangle counts and topology can change.
+
+### 4. Hunyuan Paint
+
+[Hunyuan3D 2.1 Paint](https://arxiv.org/abs/2506.15442) uses the reference image and the refined shape to generate surface appearance. The adapter can select one to six views of the mesh for painting. These are virtual camera views of one mesh, not extra input photographs for TRELLIS. The adapter transfers the painted result from a working mesh back to the detailed surface and packs the GLB.
+
+**Physically based rendering (PBR)** describes how a material responds to light. Base color gives the surface its color, roughness controls the spread of reflections, and metallic distinguishes exposed metal from materials such as paint or rubber. On the generator, inspect the painted housing and metal frame under a moving light. Check seams and hidden faces as well. These material properties are inferred from appearance.
+
+The papers describe the underlying models. Masking, mesh alignment, checkpoint handling and material transfer are integration choices. See [third-party requirements and licenses](THIRD_PARTY.md) before enabling optional stages.
 
 ## Layout demo
 
