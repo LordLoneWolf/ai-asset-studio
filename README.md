@@ -10,7 +10,7 @@ Queue a folder of images, generate meshes locally with TRELLIS.2, then arrange t
 <a href="https://github.com/LordLoneWolf/ai-asset-studio/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/LordLoneWolf/ai-asset-studio?style=flat&color=e87942"></a>
 </p>
 
-<p align="center"><strong><a href="https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.1-alpha.1/ai_asset_studio-0.4.1.zip">Download 0.4.1 alpha</a></strong> &nbsp; · &nbsp; <a href="#before-installing">Quick start</a> &nbsp; · &nbsp; <a href="#individual-renders">Gallery</a> &nbsp; · &nbsp; <a href="#how-the-pipeline-works">Pipeline &amp; research</a> &nbsp; · &nbsp; <a href="#performance">Benchmarks</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><strong><a href="https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.1-alpha.1/ai_asset_studio-0.4.1.zip">Download 0.4.1 alpha</a></strong> &nbsp; · &nbsp; <a href="#before-installing">Quick start</a> &nbsp; · &nbsp; <a href="#individual-renders">Gallery</a> &nbsp; · &nbsp; <a href="#how-the-pipeline-works">Pipeline &amp; research</a> &nbsp; · &nbsp; <a href="#performance">Benchmarks</a> &nbsp; · &nbsp; <a href="#roadmap">Roadmap</a> &nbsp; · &nbsp; <a href="https://github.com/LordLoneWolf/ai-asset-studio/discussions">Discussions</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 
 [![A corner shop at a bus stop with a weathered bus, motorcycle and coffee cart, rendered together in Blender](studio-banner.png)](examples/)
 
@@ -174,6 +174,27 @@ Disabling TRELLIS-only mode enables experimental RealScale, UltraShape and Hunyu
 Use trusted backend directories and workspaces. The add-on executes local Python scripts configured there. The public build excludes the source collector. See [third-party notices](THIRD_PARTY.md) before enabling optional backends.
 
 For bug reports include Blender version, GPU, Studio revision, preset and a redacted error excerpt from the worker log.
+
+## Roadmap
+
+The items below are planned or under evaluation. Existing features and alpha limitations are documented above.
+
+| Priority | Area | Status | Notes |
+| --- | --- | --- | --- |
+| Next | **Individual model selection** | Planned | Run TRELLIS.2, RealScale, UltraShape or Hunyuan Paint on their own, combine compatible stages, or feed an existing mesh directly into downstream stages |
+| Next | **TRELLIS multi-view generation** | Investigating | Verifying local TRELLIS backend capabilities first before committing to multi-view input support |
+| Next | **End-to-end pipeline validation** | Planned | Full button-to-export testing across presets and multi-stage checkpoints |
+| Next | **Hunyuan Paint reliability** | Planned | Diagnose single-view painting failures and harden texture transfer |
+| Later | **Setup & workflow polish** | Proposed | Guided backend installation, GPU memory optimization, input-vs-output comparisons and turntable videos |
+
+## Community & contributing
+
+Share results, ideas or setup questions in [GitHub Discussions](https://github.com/LordLoneWolf/ai-asset-studio/discussions), or read the [contributor guide](CONTRIBUTING.md) to run the offline test suite with no GPU or Blender installation required.
+
+Browse open [`good first issue`](https://github.com/LordLoneWolf/ai-asset-studio/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) tasks or start with one of the current test-only issues:
+
+- [#7 — Test grid spacing when the last row is incomplete](https://github.com/LordLoneWolf/ai-asset-studio/issues/7) (`good first issue`, `help wanted`)
+- [#8 — Test that GLB checkpoint validation stays lightweight](https://github.com/LordLoneWolf/ai-asset-studio/issues/8) (`help wanted`)
 
 ## License
 
