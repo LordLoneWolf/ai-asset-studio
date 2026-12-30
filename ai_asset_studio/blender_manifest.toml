@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "ai_asset_studio"
-version = "0.4.0"
+version = "0.4.1"
 name = "AI Asset Studio"
 tagline = "Stage-wise local AI asset batches and layout"
 maintainer = "AI Asset Studio"

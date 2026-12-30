@@ -1,7 +1,7 @@
 bl_info = {
     "name": "AI Asset Studio",
     "author": "AI Asset Studio",
-    "version": (0, 4, 0),
+    "version": (0, 4, 1),
     "blender": (4, 3, 0),
     "location": "View3D > Sidebar > AI Studio",
     "description": "Stage-wise local AI asset queue, checkpoints and asset layout",
