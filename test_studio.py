@@ -29,6 +29,18 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(result["short"], (5, 1, 0))
         self.assertEqual(result["next"], (1, 8, 0))
 
+    def test_incomplete_last_row_restarts_at_left_edge(self):
+        items = [("a", 2, 2), ("deepest", 4, 6), ("c", 2, 4), ("d", 6, 2), ("e", 2, 4)]
+        result = arrange(items, gap=1, columns=3)
+        self.assertEqual(result, {
+            "a": (1, 1, 0),
+            "deepest": (5, 3, 0),
+            "c": (9, 2, 0),
+            # Row two starts at y = 7: the deepest asset (6) plus the gap (1).
+            "d": (3, 8, 0),
+            "e": (8, 9, 0),
+        })
+
     def test_axis_modes_override_columns(self):
         items = [("a", 2, 4), ("b", 4, 2)]
         self.assertEqual(arrange(items, 1, 1, "x")["b"], (5, 1, 0))
