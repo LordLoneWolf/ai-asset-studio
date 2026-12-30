@@ -111,6 +111,17 @@ class Queue:
     def jobs(self):
         return self.data["jobs"]
 
+    def job_counts(self, stages):
+        """Return completed and failed job counts for the selected pipeline."""
+        completed = failed = 0
+        for job in self.jobs:
+            records = job["stages"]
+            if any(records[s]["state"] == "failed" for s in stages):
+                failed += 1
+            elif records[stages[-1]]["state"] == "done":
+                completed += 1
+        return completed, failed
+
     def save(self):
         save_json(self.path, self.data)
 

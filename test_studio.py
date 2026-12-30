@@ -82,6 +82,34 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(clean, 1)
         self.assertEqual(clean.summary(), "Added 1 image(s).")
 
+    def test_job_counts_follow_active_stages_without_changing_checkpoints(self):
+        stages = self.job["stages"]
+        for stage in core["STAGES"][:-1]:
+            stages[stage]["state"] = "done"
+        stages["paint"] = {"state": "failed", "error": "paint error"}
+        self.q.save()
+
+        self.assertEqual(self.q.job_counts(core["STAGES"][:1]), (1, 0))
+        self.assertEqual(self.q.job_counts(core["STAGES"]), (0, 1))
+        self.assertEqual(self.q.jobs, Queue(self.q.root).jobs)
+        self.assertEqual(stages["paint"], {"state": "failed", "error": "paint error"})
+
+    def test_multiple_failed_stages_count_as_one_job(self):
+        stages = self.job["stages"]
+        self.assertEqual(self.q.job_counts(core["STAGES"]), (0, 0))
+        stages["trellis"]["state"] = "failed"
+        stages["paint"]["state"] = "failed"
+        self.assertEqual(self.q.job_counts(core["STAGES"]), (0, 1))
+        self.assertEqual(self.q.job_counts(core["STAGES"][:1]), (0, 1))
+
+        other = self.image.parent / "tree.png"
+        other.write_bytes(b"second image")
+        self.q.add([other])
+        for record in self.q.jobs[1]["stages"].values():
+            record["state"] = "done"
+        self.assertEqual(self.q.job_counts(core["STAGES"]), (1, 1))
+        self.assertEqual(self.q.job_counts(core["STAGES"][:1]), (1, 1))
+
     def test_retry_respects_stage_order(self):
         stages = self.job["stages"]
         stages["trellis"]["state"] = "done"

@@ -253,8 +253,7 @@ class Controller:
                     self.launch(stage, jobs)
                     self.redraw()
                     return .4
-            completed = sum(j["stages"][self.stages[-1]]["state"] == "done" for j in self.queue.jobs)
-            failures = sum(any(r["state"] == "failed" for r in j["stages"].values()) for j in self.queue.jobs)
+            completed, failures = self.queue.job_counts(self.stages)
             self.finish(f"Batch finished: {completed} complete, {failures} failed.")
             if completed:
                 try:
