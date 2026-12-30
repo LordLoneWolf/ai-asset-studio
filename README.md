@@ -1,10 +1,10 @@
 # AI Asset Studio
 
-**0.4.0 alpha · Blender · Windows**
+**0.4.1 alpha · Blender · Windows**
 
 Queue reference images in Blender, generate textured meshes with a local TRELLIS Studio installation, and arrange the results in a grid or along an axis. Save a combined Blender scene or export a selected asset as FBX.
 
-[Download the Blender add-on](https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.0-alpha.1/ai_asset_studio-0.4.0.zip) · [First run](#first-run) · [Contribute without a GPU](CONTRIBUTING.md)
+[Download the Blender add-on](https://github.com/LordLoneWolf/ai-asset-studio/releases/download/v0.4.1-alpha.1/ai_asset_studio-0.4.1.zip) · [First run](#first-run) · [Contribute without a GPU](CONTRIBUTING.md)
 
 [How the pipeline works](#how-the-pipeline-works) · [How physical scale is estimated](#2-realscale)
 
@@ -91,7 +91,7 @@ The current adapter expects Windows and a folder named `TRELLIS-Studio` containi
 ## First run
 
 1. Use the installable ZIP from Releases, or build it from this repository with Python 3 using `python package_addon.py`.
-2. In Blender Preferences, use **Install from Disk** and select `ai_asset_studio-0.4.0.zip`. Enable AI Asset Studio.
+2. In Blender Preferences, use **Install from Disk** and select `ai_asset_studio-0.4.1.zip`. Enable AI Asset Studio.
 3. In the 3D Viewport, press **N** and open **AI Studio**. Set **Workspace** to a new writable folder. Keep legacy SAM queues separate.
 4. Set **AI installations** to the parent of `TRELLIS-Studio`. Click **Connect Installed Backends**. Only TRELLIS needs to be configured for the default mode.
 5. Keep **TRELLIS only** enabled. Choose **Fast** before adding a single image. Click **Start Batch**. Inspect the preview and the asset folder for `01_trellis.glb`.
